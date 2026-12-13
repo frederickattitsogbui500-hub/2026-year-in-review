@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 Year in Review | ClassRide &amp; Software Engineering Builds</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --accent-2: #0d9488;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263349;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-2: #2dd4bf;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 0.94rem;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 18px; }
+    header.topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
+    .brand { font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .nav-links { display: none; gap: 16px; font-size: 0.85rem; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--text); }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      padding: 6px 11px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    section { padding: 28px 0; }
+    .section-header { margin-bottom: 16px; }
+    .eyebrow {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); background: var(--accent-soft);
+      padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { font-size: clamp(1.7rem, 3.2vw, 2.35rem); line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 10px; }
+    h2 { font-size: clamp(1.3rem, 2.2vw, 1.65rem); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 6px; }
+    h3 { font-size: 1rem; line-height: 1.3; margin-bottom: 6px; }
+    p { color: var(--muted); }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: center; padding-top: 8px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+    .stat-box, .summary-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .stat-num { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .stat-label, .slot-hint, .summary-label { font-size: 0.78rem; color: var(--muted); }
+    .media-slot {
+      border: 2px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+      background: var(--surface-alt); border-radius: var(--radius);
+      height: 220px; width: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 12px; gap: 6px; overflow: hidden;
+    }
+    .media-slot.compact { height: 145px; margin-bottom: 12px; }
+    .media-slot.has-media { border: 1px solid var(--border); padding: 0; }
+    .media-slot img {
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: top center; display: block;
+    }
+    .slot-badge { font-size: 0.72rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 3px 8px; border-radius: 999px; }
+    .slot-title, .summary-value { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+    .classride-grid, .two-col, .summary-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .projects-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .feature-list { list-style: none; display: grid; gap: 6px; margin-top: 8px; }
+    .feature-list li { padding-left: 14px; position: relative; color: var(--muted); font-size: 0.88rem; }
+    .feature-list li::before { content: "•"; color: var(--accent-2); font-weight: 900; position: absolute; left: 0; }
+    .feature-list strong { color: var(--text); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pill { font-size: 0.74rem; font-weight: 600; padding: 3px 8px; border-radius: 7px; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+    .summary-card { background: linear-gradient(135deg, var(--surface), var(--surface-alt)); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+    footer { padding: 18px 0 28px; text-align: center; color: var(--muted); font-size: 0.8rem; }
+    @media (min-width: 720px) {
+      .nav-links { display: flex; }
+      .hero-grid { grid-template-columns: 1.2fr 0.8fr; }
+      .classride-grid { grid-template-columns: 1.15fr 0.85fr; }
+      .two-col, .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .projects-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand"><span class="dot"></span><span>2026 Year in Review</span></div>
+      <nav class="nav-links">
+        <a href="#classride">ClassRide</a>
+        <a href="#builds">2026 Builds</a>
+        <a href="#lessons">Lessons &amp; Next</a>
+        <a href="#summary">Summary</a>
+      </nav>
+      <div class="controls">
+        <button class="btn" id="themeToggle" type="button">Dark Mode</button>
+        <a class="btn btn-primary" href="#summary" style="text-decoration:none;">Summary Card</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section id="top">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Frederick Kwame Attitsogbui • 2026 Year in Review • Software Engineering &amp; AI</span>
+          <h1>Building practical tools for real daily friction in 2026.</h1>
+          <p>Focused on software engineering and AI in 2026—starting with ClassRide for the Brampton-to-Progress Campus commute and spanning computer vision, relational SQL databases, formal UML/SRS design, and responsive web development.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#classride" style="text-decoration:none;">Explore ClassRide</a>
+            <a class="btn" href="#builds" style="text-decoration:none;">See 2026 Builds</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-box"><div class="stat-num">ClassRide</div><div class="stat-label">EN/FR Commute App</div></div>
+            <div class="stat-box"><div class="stat-num">4+ Builds</div><div class="stat-label">AI, SQL, SRS &amp; Web</div></div>
+            <div class="stat-box"><div class="stat-num">2026</div><div class="stat-label">Engineering Recap</div></div>
+          </div>
+        </div>
+        <div class="media-slot has-media">
+          <img src="cover.png" alt="2026 Year in Review cover - student builder with laptop, AI, tools and commute" />
+        </div>
+      </div>
+    </section>
+    <section id="classride">
+      <div class="container">
+        <div class="section-header" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px;">
+          <div>
+            <span class="eyebrow">Flagship 2026 Build</span>
+            <h2 id="cr-title">Why I Built ClassRide &amp; How It Works</h2>
+            <p id="cr-subtitle">Built around the Brampton-to-Progress Campus route with bilingual EN/FR support, offline storage fallback, and GTFS-Realtime integration hooks.</p>
+          </div>
+          <button class="btn" id="langToggle" type="button">FR / EN Preview</button>
+        </div>
+        <div class="classride-grid">
+          <div class="card">
+            <h3 id="cr-why-heading">Why I Built It</h3>
+            <p id="cr-why-copy">Commuting between Brampton and Progress Campus takes planning and reliable timing. I created ClassRide as a bilingual (English and French) transit and commute-estimation companion that stays helpful even when network connectivity drops.</p>
+            <h3 id="cr-how-heading" style="margin-top:12px;">How It Works</h3>
+            <ul class="feature-list" id="cr-how-list">
+              <li><strong>React Native / Expo Frontend:</strong> Bilingual English and French mobile experience for commute planning.</li>
+              <li><strong>Python FastAPI Backend:</strong> Skeleton API routes structured for commute estimation.</li>
+              <li><strong>Offline Storage Fallback:</strong> Keeps cached commute info accessible during signal drops.</li>
+              <li><strong>GTFS-Realtime Integration Hooks:</strong> Structured to plug in real-time transit feed updates.</li>
+            </ul>
+            <div class="pill-row">
+              <span class="pill">React Native / Expo</span>
+              <span class="pill">Python FastAPI</span>
+              <span class="pill">EN / FR</span>
+              <span class="pill">Offline Fallback</span>
+              <span class="pill">GTFS-Realtime Hooks</span>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://frederickattitsogbui500-hub.github.io/ClassRide/" target="_blank" rel="noopener" style="text-decoration:none;">Live Demo</a>
+              <a class="btn" href="https://github.com/frederickattitsogbui500-hub/ClassRide" target="_blank" rel="noopener" style="text-decoration:none;">View on GitHub</a>
+            </div>
+          </div>
+          <div class="card">
+            <div class="media-slot has-media">
+              <img src="classride.png" alt="ClassRide transit and timetable mobile app preview" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="builds">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">2026 Software &amp; AI Builds</span>
+          <h2>Other 2026 Projects</h2>
+          <p>Additional software, AI, database, and design work built during 2026.</p>
+        </div>
+        <div class="projects-grid">
+          <article class="card">
+            <div class="media-slot compact has-media">
+              <img src="face-recognition.png" alt="AI Face Recognition System web interface" />
+            </div>
+            <h3>AI Face Recognition Portal (FastAPI + OpenCV)</h3>
+            <p>Web portal paired with Python, FastAPI, and OpenCV modules (face_agent.py, detect_face.py, embeddings.py) for face detection and embeddings.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://github.com/frederickattitsogbui500-hub/AI-Face-Recognition-Presentation" target="_blank" rel="noopener" style="text-decoration:none;">View on GitHub</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="media-slot compact has-media"><img src="daycare-database.png" alt="Little Steps Daycare database server with 7 Oracle SQL tables" /></div>
+            <h3>Daycare Center Relational SQL Database</h3>
+            <p>Multi-table relational database schema, SQL creation and reporting scripts, and project presentation.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="little-steps-daycare-combined-submission.docx" style="text-decoration:none;">View Document</a>
+              <a class="btn" href="Little_Steps_Daycare_Presentation.pptx" style="text-decoration:none;">Presentation</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="media-slot compact has-media"><img src="free-fall-alert.png" alt="Free-Fall Alert app with UML use case, swim lane, domain class, state, sequence and CRC diagrams" /></div>
+            <h3>Free-Fall Alert Mobile App (SRS &amp; UML Models)</h3>
+            <p>Software Requirements Specification with UML use case, swim lane, domain class, state, and sequence diagrams, CRC cards, and technical quality review.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://docs.google.com/document/d/14CRHqKKcRbdyKmk_7UX2bWps87kNtJM4wDuj8GVqbFk/edit?usp=sharing" target="_blank" rel="noopener" style="text-decoration:none;">View SRS Document</a>
+            </div>
+          </article>
+          <article class="card">
+            <div class="media-slot compact has-media">
+              <img
+                src="real-estate.png"
+                alt="Jordan Ellis Real Estate responsive web application"
+              />
+            </div>
+            <h3>Responsive Real Estate Web Application</h3>
+            <p>Responsive web layout built with HTML and CSS to adapt cleanly across screen sizes.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://frederickattitsogbui500-hub.github.io/Real-Estate/" target="_blank" rel="noopener" style="text-decoration:none;">Live Demo</a>
+              <a class="btn" href="https://github.com/frederickattitsogbui500-hub/Real-Estate" target="_blank" rel="noopener" style="text-decoration:none;">View on GitHub</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="lessons">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Reflection</span>
+          <h2>Lessons Learned &amp; What's Next</h2>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <h3>Lessons Learned</h3>
+            <ul class="feature-list">
+              <li><strong>Plan for edge cases early:</strong> Offline fallbacks, clean relational schemas, and solid requirements prevent late-stage friction.</li>
+              <li><strong>Iterate in working slices:</strong> Shipping functional pieces and refining them builds momentum and clarity.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>What's Next</h3>
+            <ul class="feature-list">
+              <li><strong>Expand ClassRide:</strong> Wire live GTFS-Realtime feeds, tune commute estimates, and polish bilingual flows.</li>
+              <li><strong>Keep building across AI &amp; full-stack:</strong> Carry 2026's systems and engineering habits into larger projects.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="summary">
+      <div class="container">
+        <div class="summary-card">
+          <span class="eyebrow">Summary Card</span>
+          <h2>2026 Recap at a Glance</h2>
+          <div class="summary-grid">
+            <div class="summary-item"><div class="summary-label">Centerpiece</div><div class="summary-value">ClassRide (EN/FR React Native/Expo + FastAPI)</div></div>
+            <div class="summary-item"><div class="summary-label">Supporting Builds</div><div class="summary-value">AI Face Recognition Portal, Daycare SQL DB, Free-Fall Alert SRS/UML, Real Estate Web App</div></div>
+            <div class="summary-item"><div class="summary-label">Route Context</div><div class="summary-value">Brampton-to-Progress Campus Commute</div></div>
+            <div class="summary-item"><div class="summary-label">Next Up</div><div class="summary-value">Live GTFS-Realtime hooks &amp; continued full-stack/AI growth</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="container">Frederick Kwame Attitsogbui • 2026 Year in Review</div></footer>
+  <script>
+    const themeToggle = document.getElementById("themeToggle");
+    const htmlEl = document.documentElement;
+    themeToggle.addEventListener("click", () => {
+      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      htmlEl.setAttribute("data-theme", next);
+      themeToggle.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
+    const langToggle = document.getElementById("langToggle");
+    let fr = false;
+    const enData = {
+      title: "Why I Built ClassRide & How It Works",
+      subtitle: "Built around the Brampton-to-Progress Campus route with bilingual EN/FR support, offline storage fallback, and GTFS-Realtime integration hooks.",
+      whyH: "Why I Built It",
+      whyP: "Commuting between Brampton and Progress Campus takes planning and reliable timing. I created ClassRide as a bilingual (English and French) transit and commute-estimation companion that stays helpful even when network connectivity drops.",
+      howH: "How It Works",
+      lis: [
+        "<strong>React Native / Expo Frontend:</strong> Bilingual English and French mobile experience for commute planning.",
+        "<strong>Python FastAPI Backend:</strong> Skeleton API routes structured for commute estimation.",
+        "<strong>Offline Storage Fallback:</strong> Keeps cached commute info accessible during signal drops.",
+        "<strong>GTFS-Realtime Integration Hooks:</strong> Structured to plug in real-time transit feed updates."
+      ]
+    };
+    const frData = {
+      title: "Pourquoi j'ai créé ClassRide et comment ça marche",
+      subtitle: "Conçu autour du trajet Brampton–Progress Campus avec soutien bilingue EN/FR, repli hors ligne et connecteurs GTFS-Realtime.",
+      whyH: "Pourquoi ce projet",
+      whyP: "Le trajet entre Brampton et Progress Campus demande de l'organisation. J'ai créé ClassRide comme compagnon de trajet bilingue (anglais et français) avec repli hors ligne en cas de réseau faible.",
+      howH: "Comment ça marche",
+      lis: [
+        "<strong>Frontend React Native / Expo :</strong> Expérience mobile bilingue anglais et français.",
+        "<strong>Backend Python FastAPI :</strong> Routes API squelettes structurées pour l'estimation de trajet.",
+        "<strong>Repli hors ligne :</strong> Garde les données utiles accessibles hors connexion.",
+        "<strong>Connecteurs GTFS-Realtime :</strong> Prépare l'intégration des flux en temps réel."
+      ]
+    };
+    langToggle.addEventListener("click", () => {
+      fr = !fr;
+      const d = fr ? frData : enData;
+      document.getElementById("cr-title").textContent = d.title;
+      document.getElementById("cr-subtitle").textContent = d.subtitle;
+      document.getElementById("cr-why-heading").textContent = d.whyH;
+      document.getElementById("cr-why-copy").textContent = d.whyP;
+      document.getElementById("cr-how-heading").textContent = d.howH;
+      document.querySelectorAll("#cr-how-list li").forEach((el, i) => { if (d.lis[i]) el.innerHTML = d.lis[i]; });
+    });
+  </script>
+</body>
+</html>
